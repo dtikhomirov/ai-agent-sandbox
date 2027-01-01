@@ -1,0 +1,39 @@
+{
+  "providers": [
+    {
+      "name": "litellm",
+      "type": "openai",
+      "baseUrl": "__PROVIDER_BASE_URL__",
+      "wireApi": "completions",
+      "apiKeyCommand": "printenv MY_COPILOT_PROVIDER_API_KEY"
+    }
+  ],
+  "models": [
+    {
+      "id": "auto",
+      "provider": "litellm",
+      "maxPromptTokens": 128000,
+      "maxOutputTokens": 16000,
+      "capabilities": {
+        "supports": {
+          "toolCalls": true,
+          "streaming": true
+        }
+      }
+    },
+    {
+      "id": "your-model-id",
+      "provider": "litellm",
+      "maxPromptTokens": 128000,
+      "maxOutputTokens": 16000,
+      "capabilities": {
+        "supports": {
+          "toolCalls": true,
+          "streaming": true,
+          "vision": false,
+          "reasoning_effort": ["none", "low", "medium", "high"]
+        }
+      }
+    }
+  ]
+}

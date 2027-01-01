@@ -5,37 +5,25 @@ copilot() (
         return 1
     fi
 
-    local project="${PWD##*/}"
     local copilot_home="${HOME}/.docker_volumes/.copilot"
-    local random_suffix
-    random_suffix=$(LC_ALL=C od -An -N16 -tx1 /dev/urandom | tr -d '[:space:]')
-    if [ "${#random_suffix}" -ne 32 ]; then
-        printf '%s\n' 'Unable to generate a unique container name.' >&2
-        return 1
-    fi
-    _copilot_container="copilot-${project}-$(date +%Y%m%d-%H%M%S)-${random_suffix}"
-
-    mkdir -p "$copilot_home" || return 1
-
-    cleanup() {
-        docker rm -f "$_copilot_container" >/dev/null 2>&1 || true
-    }
-    trap cleanup EXIT
-    trap 'exit 129' HUP
-    trap 'exit 130' INT
-    trap 'exit 143' TERM
+    local package_cache="${HOME}/.docker_volumes/.package-cache"
+    local image="${MY_GHC_IMAGE:-my-ghc-cli:latest}"
+    local container_name
+    mkdir -p "$copilot_home" "$package_cache" || return 1
+    container_name=$(agent_container_name copilot) || return 1
 
     # Value comes from docker's environment so the token stays out of process arguments.
     COPILOT_GITHUB_TOKEN="$MY_COPILOT_GITHUB_TOKEN" \
     docker run --rm -it --init \
-        --name "$_copilot_container" \
+        --name "$container_name" \
         --user "$(id -u):$(id -g)" \
         -v "$PWD":/home/agent/workspace \
         -v "${copilot_home}:/home/agent/.copilot" \
+        -v "${package_cache}:/home/agent/.cache" \
         -w /home/agent/workspace \
         --add-host=host.docker.internal:host-gateway \
         -e COPILOT_GITHUB_TOKEN \
-        ghc:latest \
+        "$image" \
         "$@"
     exit $?
 )

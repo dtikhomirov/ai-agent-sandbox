@@ -1,0 +1,37 @@
+{
+  "$schema": "https://pi.dev/schemas/models.schema.json",
+  "providers": {
+    "litellm": {
+      "name": "LiteLLM",
+      "baseUrl": "__PROVIDER_BASE_URL__",
+      "api": "openai-completions",
+      "apiKey": "$MY_PI_PROVIDER_API_KEY",
+      "models": [
+        {
+          "id": "auto",
+          "name": "Auto",
+          "input": ["text"],
+          "contextWindow": 144000,
+          "maxTokens": 16000
+        },
+        {
+          "id": "your-model-id",
+          "name": "Your model",
+          "input": ["text", "image"],
+          "contextWindow": 144000,
+          "maxTokens": 16000,
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "off": "none",
+            "minimal": null,
+            "low": "low",
+            "medium": "medium",
+            "high": "high",
+            "xhigh": null,
+            "max": null
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "$schema": "https://pi.dev/schemas/settings.schema.json",
+  "defaultProvider": "litellm",
+  "defaultModel": "__PI_DEFAULT_MODEL__"
+}

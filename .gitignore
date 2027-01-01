@@ -1,1 +1,56 @@
+# OS metadata
 .DS_Store
+Thumbs.db
+
+# Secrets and local credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+id_rsa
+id_rsa.*
+id_ed25519
+id_ed25519.*
+*.credentials
+credentials.json
+secrets.json
+
+# Private agent configuration
+config/copilot/providers.json
+config/pi/models.json
+config/pi/settings.json
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Node.js
+node_modules/
+npm-debug.log*
+
+# Agent/container state
+.copilot/
+.pi/
+.claude/
+.docker_volumes/
+
+# Build output
+dist/
+build/
+
+# Editors
+.idea/
+.vscode/
+*.swp
+*.swo
+*~

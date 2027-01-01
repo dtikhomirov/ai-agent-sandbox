@@ -1,20 +1,36 @@
 # =========================================================
 # STAGE 1: Base image for the Agent runtime
 # =========================================================
-FROM ubuntu:24.04 AS agent-runtime
+FROM ubuntu:26.04 AS my-agent-runtime
 
-# Fail a RUN step if any command in a pipeline fails (e.g., curl | bash)
+# Fail a RUN step if any command in a pipeline fails.
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
 # Install required packages for extensions
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates \
     curl \
+    fd-find \
     git \
+    jq \
+    nodejs \
+    npm \
+    openssh-client \
     python3 \
     python3-pip \
-    python3-venv \
-    && rm -rf /var/lib/apt/lists/*
+    ripgrep \
+    unzip \
+    wget \
+    zip \
+    && ln -s /usr/bin/fdfind /usr/local/bin/fd \
+    && python3 -m pip install --no-cache-dir --break-system-packages uv \
+    && rm -rf /var/lib/apt/lists/* \
+    && uv --version \
+    && node --version \
+    && npm --version
+
+ENV PIP_CACHE_DIR=/home/agent/.cache/pip
+ENV UV_CACHE_DIR=/home/agent/.cache/uv
 
 # Convention for arbitrary UID containers:
 # 1. Base unprivileged user (10001) with dedicated workspace under $HOME
@@ -33,24 +49,38 @@ WORKDIR /home/agent/workspace
 # =========================================================
 # STAGE 2: Build the GitHub Copilot CLI image
 # =========================================================
-FROM agent-runtime AS ghc-cli
+FROM my-agent-runtime AS my-ghc-cli
+ARG AGENT_REFRESH_DATE=manual
 # Install system-wide to /usr/local/bin so ANY runtime UID can execute it
-RUN curl -fsSL https://gh.io/copilot-install | bash
+RUN echo "Refreshing agent CLI layer at $AGENT_REFRESH_DATE" \
+    && NPM_CONFIG_CACHE=/tmp/npm-cache \
+       npm install --global --no-fund --no-audit @github/copilot \
+    && rm -rf /tmp/npm-cache
 USER agent
 ENTRYPOINT ["copilot"]
 
 # =========================================================
 # STAGE 3: Build the Claude CLI image
 # =========================================================
-FROM agent-runtime AS claude-cli
-RUN curl -fsSL https://claude.ai/install.sh | bash
+FROM my-agent-runtime AS my-claude-cli
+ARG AGENT_REFRESH_DATE=manual
+RUN echo "Refreshing agent CLI layer at $AGENT_REFRESH_DATE" \
+    && NPM_CONFIG_CACHE=/tmp/npm-cache \
+       npm install --global --no-fund --no-audit @anthropic-ai/claude-code \
+    && rm -rf /tmp/npm-cache
 USER agent
 ENTRYPOINT ["claude"]
 
 # =========================================================
-# STAGE 4: Build the Antigravity CLI image
+# STAGE 4: Build the Pi coding agent image
 # =========================================================
-FROM agent-runtime AS agy-cli
-RUN curl -fsSL https://antigravity.google/cli/install.sh | bash
+FROM my-agent-runtime AS my-pi-cli
+ARG AGENT_REFRESH_DATE=manual
+RUN echo "Refreshing agent CLI layer at $AGENT_REFRESH_DATE" \
+    && NPM_CONFIG_CACHE=/tmp/npm-cache \
+       npm install --global --ignore-scripts --no-fund --no-audit @earendil-works/pi-coding-agent \
+    && pi --version \
+    && rm -rf /tmp/npm-cache
+
 USER agent
-ENTRYPOINT ["agy"]
+ENTRYPOINT ["pi"]
